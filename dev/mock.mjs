@@ -125,6 +125,27 @@ await wait(2500);
 await tap('0_1');
 check('liga/desliga: fecha', await until(() => !charmapOpen(), 8000));
 
+// ---- mesmo nome, outra pasta: não pode acender nem ser fechado
+const copyDir = path.join(shots, 'outra-pasta');
+fs.mkdirSync(copyDir, { recursive: true });
+// (uma cópia do charmap fecha sozinha fora da System32; então o botão aponta para a cópia
+//  e quem roda é o original)
+const copy = path.join(copyDir, 'charmap.exe');
+fs.copyFileSync(CHARMAP, copy);
+send('add', '2_1', { param: { item: item({ kind: 'custom', id: copy, name: 'copia' }), hold: 'close' } });
+await until(() => mime('2_1') === 'image/png', 20000);
+const copyNormal = last('2_1');
+const real = spawn(CHARMAP, [], { detached: true, stdio: 'ignore' }); real.unref();
+await until(charmapOpen, 8000);
+await wait(3500); // procwatch percebe a mudança
+check('mesmo nome em outra pasta: não acende', last('2_1') === copyNormal);
+check('...mas o botão do original acende', last('3_0') !== normal);
+send('keydown', '2_1'); await wait(900); send('keyup', '2_1'); await wait(2500);
+check('mesmo nome em outra pasta: segurar não fecha', charmapOpen());
+killCharmap();
+await wait(500);
+fs.rmSync(copyDir, { recursive: true, force: true });
+
 // ---- não configurado
 await tap('0_0'); await wait(300);
 check('sem programa: avisa', svgText('0_0').includes('CONFIGURE'), svgText('0_0'));

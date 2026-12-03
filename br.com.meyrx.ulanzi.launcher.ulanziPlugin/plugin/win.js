@@ -20,10 +20,13 @@ function run(file, args, { timeout = 30000 } = {}) {
   });
 }
 
-// Roda um helper .ps1 com parâmetros nomeados (valores vazios não são passados)
+// Roda um helper .ps1 com parâmetros nomeados (vazios não são passados; true vira switch)
 function ps(script, params = {}, opts) {
   const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(HELPERS, script)];
-  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== null && v !== '') args.push(`-${k}`, String(v));
+  for (const [k, v] of Object.entries(params)) {
+    if (v === true) args.push(`-${k}`); // switch
+    else if (v !== undefined && v !== null && v !== '' && v !== false) args.push(`-${k}`, String(v));
+  }
   return run(POWERSHELL, args, opts);
 }
 
@@ -79,20 +82,51 @@ export async function buttonImage({ source, mode = 'icon', title = '' }) {
 }
 
 // ---- processos abertos ---------------------------------------------------------
-// Conjunto com os nomes dos executáveis rodando (minúsculos, ex.: "notepad.exe")
-export async function runningExes() {
-  const out = await run('tasklist.exe', ['/fo', 'csv', '/nh'], { timeout: 10000 });
-  const set = new Set();
-  for (const line of out.split(/\r?\n/)) {
-    const m = line.match(/^"([^"]+)"/);
-    if (m) set.add(m[1].toLowerCase());
-  }
-  return set;
+// Apps da Store mudam a versão no nome da pasta (WindowsApps\Pacote_1.2.3_x64__id): ignora a versão.
+export function normPath(p) {
+  return String(p || '').replace(/\\windowsapps\\([^\\_]+)_[^\\]*?__([^\\]+)/i, '\\windowsapps\\$1__$2').toLowerCase();
+}
+
+// Lista viva de processos [{ name, path }] (minúsculos), mantida por helpers/procwatch.ps1,
+// que fica rodando e só escreve quando algo muda.
+let procs = [];
+let watcher = null;
+let onChange = () => {};
+export function watchProcesses(cb) {
+  onChange = cb;
+  if (watcher) return;
+  const args = ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', path.join(HELPERS, 'procwatch.ps1'), '-ParentPid', String(process.pid)];
+  watcher = spawn(POWERSHELL, args, { windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] });
+  let buf = '';
+  watcher.stdout.setEncoding('utf8');
+  watcher.stdout.on('data', (d) => {
+    buf += d;
+    let i;
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const line = buf.slice(0, i).trim().replace(/^﻿/, '');
+      buf = buf.slice(i + 1);
+      if (!line.startsWith('[')) continue;
+      try { procs = JSON.parse(line).map(([n, p]) => ({ name: n.toLowerCase(), path: normPath(p) })); onChange(); } catch {}
+    }
+  });
+  watcher.once('exit', () => { watcher = null; setTimeout(() => watchProcesses(onChange), 3000); });
+}
+process.once('exit', () => { try { watcher && watcher.kill(); } catch {} });
+
+// Está aberto? exe = nome do processo; dir = pasta do programa (se houver, o processo precisa estar dentro dela);
+// allowNoPath: processo sem caminho legível (rodando como administrador) também conta.
+export function isRunning({ exe = '', dir = '', allowNoPath = false }) {
+  const n = exe.toLowerCase();
+  const d = dir ? normPath(dir).replace(/\\+$/, '') + '\\' : '';
+  if (!n && !d) return false;
+  return procs.some((p) => (!n || p.name === n) && (!d || (p.path ? p.path.startsWith(d) : allowNoPath && !!n)));
 }
 
 // focus | close | kill -> 'ok' | 'ok <n>' | 'none'
-export async function windowAction(action, { exe = '', dir = '' }) {
-  const out = await ps('window.ps1', { Action: action, Exe: exe ? path.basename(exe) : '', Dir: dir }, { timeout: 15000 });
+export async function windowAction(action, { exe = '', dir = '', allowNoPath = false }) {
+  const params = { Action: action, Exe: exe ? path.basename(exe) : '', Dir: dir };
+  params.AllowNoPath = !!allowNoPath;
+  const out = await ps('window.ps1', params, { timeout: 15000 });
   return out.trim() || 'none';
 }
 

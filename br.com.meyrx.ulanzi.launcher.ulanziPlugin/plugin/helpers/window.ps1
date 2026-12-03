@@ -2,11 +2,15 @@
 #   -Action focus : traz a janela para a frente (restaura se estiver minimizada) -> "ok" | "none"
 #   -Action close : pede para fechar, como clicar no X                          -> "ok <n>" | "none"
 #   -Action kill  : encerra o processo à força                                  -> "ok <n>" | "none"
-# O programa é achado pelo nome do processo (-Exe notepad.exe) ou pela pasta (-Dir, jogos da Steam).
+# O programa é achado pelo nome do processo (-Exe) e/ou pela pasta onde ele está (-Dir).
+# Com os dois, só conta o processo com esse nome DENTRO da pasta: dois programas diferentes
+# com o mesmo nome de executável não se confundem.
+# Apps da Store mudam a versão no nome da pasta (WindowsApps\Pacote_1.2.3_x64__id): a versão é ignorada.
 param(
   [Parameter(Mandatory = $true)][ValidateSet('focus', 'close', 'kill')][string]$Action,
   [string]$Exe = '',
-  [string]$Dir = ''
+  [string]$Dir = '',
+  [switch]$AllowNoPath   # processo sem caminho legível (ex.: rodando como administrador) também conta
 )
 $ErrorActionPreference = 'SilentlyContinue'
 
@@ -30,12 +34,18 @@ public static class LauncherWin {
 '@
 }
 
-$procs = @()
-if ($Exe) { $procs = @(Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($Exe))) }
-elseif ($Dir) {
-  $d = $Dir.TrimEnd('\') + '\'
-  $procs = @(Get-Process | Where-Object { $_.Path -and $_.Path.StartsWith($d, [StringComparison]::OrdinalIgnoreCase) })
+function Norm([string]$p) {
+  if (-not $p) { return '' }
+  return ($p -replace '(?i)\\windowsapps\\([^\\_]+)_[^\\]*?__([^\\]+)', '\windowsapps\$1__$2').ToLower()
 }
+$d = if ($Dir) { (Norm $Dir).TrimEnd('\') + '\' } else { '' }
+$all = if ($Exe) { @(Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($Exe))) } else { @(Get-Process) }
+$procs = @($all | Where-Object {
+  if (-not $d) { return $true }
+  $pp = Norm $_.Path
+  if (-not $pp) { return ($AllowNoPath -and $Exe) }
+  return $pp.StartsWith($d)
+})
 if (-not $procs) { 'none'; exit }
 
 switch ($Action) {

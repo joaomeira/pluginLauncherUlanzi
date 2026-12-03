@@ -65,13 +65,22 @@ function itemOf(a) {
 }
 const titleOf = (a, it) => (a.settings.showTitle === 'no' ? '' : str(a.settings.title) || (it ? it.name : ''));
 
-// Nome do processo usado para saber se está aberto (o usuário pode trocar na configuração)
-function processOf(a, it) {
-  const custom = str(a.settings.process);
-  if (custom) return /\.exe$/i.test(custom) ? custom : `${custom}.exe`;
-  if (!it) return '';
-  if (it.kind === 'custom') return /\.exe$/i.test(it.id) ? path.basename(it.id) : '';
-  return it.exe ? path.basename(it.exe) : '';
+// Qual processo é deste botão: nome do executável + pasta onde ele está.
+// Só o nome não basta: dois programas diferentes podem ter o mesmo nome de executável (ex.: um app
+// da Store e uma ferramenta de linha de comando, ambos app.exe).
+// O usuário pode trocar no campo Processo (nome sozinho, ou o caminho completo).
+function matchOf(a, it) {
+  const allowNoPath = a.settings.admin === 'yes';
+  const custom = str(a.settings.process).replace(/^"(.*)"$/, '$1');
+  const withExe = (n) => (/\.exe$/i.test(n) ? n : `${n}.exe`);
+  if (custom) {
+    if (/[\\/]/.test(custom)) return { exe: withExe(path.basename(custom)), dir: path.dirname(custom), allowNoPath };
+    return { exe: withExe(custom), allowNoPath };
+  }
+  if (!it) return {};
+  if (it.kind === 'steam') return { steam: true, dir: it.installDir || '' };
+  const exe = it.kind === 'custom' ? (/\.exe$/i.test(it.id) ? it.id : '') : it.exe || '';
+  return exe ? { exe: path.basename(exe), dir: path.dirname(exe), allowNoPath } : {};
 }
 
 // ---- imagem do botão: gerada uma vez e guardada em cache/ -------------------------
@@ -167,22 +176,26 @@ function flash(ctx, svg, msDur) {
 }
 const fail = (ctx, label) => { $UD.showAlert(ctx); flash(ctx, card([[label, 22, '#ff6b6b']], { color: '#ff6b6b' }), 2500); };
 
-// ---- está aberto? (consulta a cada 2 s enquanto houver botão visível) ----------------
+// ---- está aberto? ----------------------------------------------------------------
+// Processos: lista viva do procwatch.ps1 (avisa quando muda). Steam: registro, a cada 2 s.
+let steamNow = '';
 let polling = false;
+function updateRunning() {
+  for (const [ctx, a] of actions) {
+    const it = itemOf(a);
+    if (!a.active || !it) continue;
+    const m = matchOf(a, it);
+    const running = m.steam ? steamNow === String(it.steamId) : win.isRunning(m);
+    if (running !== a.running) { a.running = running; render(ctx); }
+  }
+}
 async function poll() {
   if (polling) return;
-  const visible = [...actions.entries()].filter(([, a]) => a.active && itemOf(a));
-  if (!visible.length) return;
   polling = true;
   try {
-    const needSteam = visible.some(([, a]) => itemOf(a).kind === 'steam');
-    const [exes, steamId] = await Promise.all([win.runningExes(), needSteam ? win.steamRunningId() : '']);
-    for (const [ctx, a] of visible) {
-      const it = itemOf(a);
-      const p = processOf(a, it).toLowerCase();
-      const running = it.kind === 'steam' && !str(a.settings.process) ? steamId === String(it.steamId) : !!p && exes.has(p);
-      if (running !== a.running) { a.running = running; render(ctx); }
-    }
+    const needSteam = [...actions.values()].some((a) => a.active && itemOf(a)?.kind === 'steam' && !str(a.settings.process));
+    if (needSteam) steamNow = await win.steamRunningId();
+    updateRunning();
   } catch (e) {
     log(`consulta de processos falhou: ${e.message}`);
   } finally {
@@ -192,7 +205,7 @@ async function poll() {
 setInterval(poll, 2000);
 
 // ---- ações -------------------------------------------------------------------
-const target = (a, it) => (it.kind === 'steam' && !str(a.settings.process) ? { dir: it.installDir } : { exe: processOf(a, it) });
+const target = (a, it) => { const m = matchOf(a, it); return { exe: m.exe || '', dir: m.dir || '', allowNoPath: !!m.allowNoPath }; };
 
 async function open(ctx, it, a) {
   const how = await win.launch(it, { args: a.settings.args, admin: a.settings.admin === 'yes' });
@@ -310,7 +323,7 @@ const refresh = (jsn) => { const a = ensure(jsn); a.lastSent = ''; render(jsn.co
 
 $UD.connect(PLUGIN_UUID);
 
-$UD.onConnected(safe(() => { log('Conectado ao Ulanzi Studio'); getCatalog(); }));
+$UD.onConnected(safe(() => { log('Conectado ao Ulanzi Studio'); getCatalog(); win.watchProcesses(updateRunning); }));
 $UD.onClose(safe(() => { log('Ulanzi Studio fechou a conexão; encerrando'); setTimeout(() => process.exit(0), 200); }));
 
 $UD.onAdd(safe(refresh));
