@@ -1,0 +1,11 @@
+# arquivos locais
+launcher-plugin.log
+cache/
+dev/shots/
+
+# dependências (instalar com npm install)
+node_modules/
+
+# sistema
+.DS_Store
+Thumbs.db

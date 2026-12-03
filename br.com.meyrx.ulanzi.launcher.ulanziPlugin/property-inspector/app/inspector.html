@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,minimum-scale=1,user-scalable=no">
+  <title>Abrir programa</title>
+  <link rel="stylesheet" href="../../libs/css/uspi.css">
+  <link rel="stylesheet" href="inspector.css">
+</head>
+<body>
+  <div class="uspi-wrapper hidden">
+    <div class="chosen" id="chosen">
+      <img id="preview" alt="">
+      <div>
+        <div class="chosen-name" id="chosen-name">Nenhum programa escolhido</div>
+        <div class="chosen-sub" id="chosen-sub">Pesquise abaixo e clique no programa.</div>
+      </div>
+    </div>
+
+    <div class="uspi-item top">
+      <div class="uspi-item-label">Programa</div>
+      <div class="uspi-item-value stack">
+        <div class="row">
+          <input class="uspi-item-value grow" type="search" id="search" placeholder="Pesquisar (ex.: whatsapp, spotify, steam)" autocomplete="off">
+          <button type="button" class="btn secondary" id="reload" title="Atualizar a lista">↻</button>
+        </div>
+        <div class="filters" id="filters">
+          <button type="button" data-f="all" class="on">Todos</button>
+          <button type="button" data-f="app">Programas</button>
+          <button type="button" data-f="store">Microsoft Store</button>
+          <button type="button" data-f="steam">Steam</button>
+        </div>
+        <div class="list" id="list"><div class="empty">Carregando a lista de programas…</div></div>
+      </div>
+    </div>
+
+    <div class="uspi-item top">
+      <div class="uspi-item-label">Ou caminho</div>
+      <div class="uspi-item-value stack">
+        <div class="row">
+          <input class="uspi-item-value grow" type="text" id="custom" spellcheck="false" placeholder="Arquivo, pasta, .exe ou site (https://…)">
+          <button type="button" class="btn secondary" id="use-custom">Usar</button>
+        </div>
+      </div>
+    </div>
+
+    <form id="property-inspector">
+      <div class="uspi-item">
+        <div class="uspi-item-label">Título</div>
+        <input class="uspi-item-value" type="text" id="title" maxlength="24" placeholder="(nome do programa)">
+      </div>
+      <div class="uspi-item">
+        <div class="uspi-item-label">Mostrar título</div>
+        <select class="uspi-item-value select" id="showTitle">
+          <option value="yes">Sim</option>
+          <option value="no">Não, só o ícone</option>
+        </select>
+      </div>
+      <div class="uspi-item">
+        <div class="uspi-item-label">Se já estiver aberto</div>
+        <select class="uspi-item-value select" id="ifOpen">
+          <option value="focus">Trazer a janela para a frente</option>
+          <option value="new">Abrir outra vez</option>
+          <option value="close">Fechar (liga/desliga)</option>
+        </select>
+      </div>
+      <div class="uspi-item">
+        <div class="uspi-item-label">Ao segurar</div>
+        <select class="uspi-item-value select" id="hold">
+          <option value="">Nada</option>
+          <option value="close">Fechar o programa</option>
+          <option value="kill">Forçar o fechamento</option>
+        </select>
+      </div>
+      <div class="uspi-item" id="args-row">
+        <div class="uspi-item-label">Argumentos</div>
+        <input class="uspi-item-value" type="text" id="args" spellcheck="false" placeholder="opcional, ex.: --profile-directory=&quot;Default&quot;">
+      </div>
+      <div class="uspi-item" id="admin-row">
+        <div class="uspi-item-label">Administrador</div>
+        <select class="uspi-item-value select" id="admin">
+          <option value="">Não</option>
+          <option value="yes">Sim (o Windows pede confirmação)</option>
+        </select>
+      </div>
+      <div class="uspi-item">
+        <div class="uspi-item-label">Processo</div>
+        <input class="uspi-item-value" type="text" id="process" spellcheck="false" placeholder="automático">
+      </div>
+    </form>
+
+    <div class="uspi-item hint">
+      A borda verde no botão indica que o programa está aberto. Ela usa o nome do processo, que o plugin
+      descobre sozinho. Se não acender, coloque em <b>Processo</b> o nome que aparece no Gerenciador de
+      Tarefas (ex.: <i>Discord.exe</i>). Apps da Microsoft Store e jogos da Steam não aceitam argumentos
+      nem modo administrador.
+    </div>
+  </div>
+
+  <script src="../../libs/js/constants.js"></script>
+  <script src="../../libs/js/eventEmitter.js"></script>
+  <script src="../../libs/js/timers.js"></script>
+  <script src="../../libs/js/utils.js"></script>
+  <script src="../../libs/js/ulanziApi.js"></script>
+  <script src="inspector.js"></script>
+</body>
+</html>

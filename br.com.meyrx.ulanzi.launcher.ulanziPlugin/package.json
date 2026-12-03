@@ -1,0 +1,14 @@
+{
+  "name": "ulanzi-launcher-plugin",
+  "version": "1.0.0",
+  "description": "Launcher para Ulanzi Studio: abre programas, apps da Microsoft Store e jogos da Steam escolhidos numa lista",
+  "type": "module",
+  "main": "plugin/app.js",
+  "scripts": {
+    "start": "node plugin/app.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ws": "8.18.0"
+  }
+}

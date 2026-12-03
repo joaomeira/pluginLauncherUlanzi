@@ -1,0 +1,36 @@
+.hint { opacity: .7; font-size: 11px; line-height: 1.4; }
+.uspi-item.hint { display: block; margin-left: var(--uspi-label-width); padding-left: 10px; }
+.row { display: flex; align-items: center; gap: 6px; }
+.grow { flex: 1; min-width: 0; }
+.btn { padding: 4px 12px; border-radius: 4px; border: 0; cursor: pointer; background: #4cc9f0; color: #111; font-weight: 700; white-space: nowrap; }
+.btn.secondary { background: #3a3a46; color: #eee; font-weight: 400; }
+.hidden-row { display: none !important; }
+
+.uspi-item.top { align-items: flex-start; }
+.uspi-item.top > .uspi-item-label { padding-top: 6px; }
+.uspi-item-value.stack { display: block; }
+
+.chosen { display: flex; align-items: center; gap: 12px; margin: 4px 0 10px; padding: 8px 10px; border-radius: 8px; background: rgba(255,255,255,.05); }
+#preview { width: 64px; height: 64px; border-radius: 8px; background: #15171d; flex: none; }
+.chosen-name { font-size: 14px; font-weight: 700; }
+.chosen-sub { font-size: 11px; opacity: .65; margin-top: 2px; word-break: break-all; }
+
+.filters { display: flex; gap: 4px; margin: 6px 0 4px; flex-wrap: wrap; }
+.filters button { border: 0; border-radius: 10px; padding: 2px 10px; font-size: 11px; background: #2c2e38; color: #ccc; cursor: pointer; }
+.filters button.on { background: #4cc9f0; color: #111; font-weight: 700; }
+
+.list { max-height: 230px; overflow-y: auto; border-radius: 6px; background: rgba(0,0,0,.25); }
+.list .it { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 8px; cursor: pointer; font-size: 12px; }
+.list .it:hover { background: rgba(76,201,240,.15); }
+.list .it.sel { background: rgba(76,201,240,.3); }
+.list .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list .tag { flex: none; font-size: 9px; padding: 1px 6px; border-radius: 8px; background: #3a3a46; color: #ccc; }
+.list .tag.store { background: #2b4f8a; color: #dbe7ff; }
+.list .tag.steam { background: #1b2838; color: #9ed0ff; }
+.list .empty { padding: 10px; font-size: 12px; opacity: .7; }
+
+/* o uspi.css do SDK dá largura fixa e altura grande a todo <button> */
+.btn, .filters button { width: auto; height: auto; flex: none; line-height: 1.4; }
+.btn { padding: 5px 12px; }
+.row > .grow { width: auto; }
+.uspi-item.hint { margin-right: 10px; box-sizing: border-box; max-width: calc(100% - var(--uspi-label-width) - 30px); }
