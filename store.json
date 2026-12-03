@@ -1,0 +1,10 @@
+{
+  "cover": "resources/cover.png",
+  "screenshots": [
+    "resources/screenshot-lista.png",
+    "resources/screenshot-aberto.png"
+  ],
+  "longDescription": "Abra qualquer programa pelo Ulanzi Deck **sem procurar o .exe**: o plugin lista o que está instalado no PC e você só pesquisa e clica.\n\n- **Programas comuns**: tudo o que aparece no menu Iniciar.\n- **Apps da Microsoft Store** (WhatsApp, Spotify, Calculadora…), que não têm um .exe para escolher.\n- **Jogos da Steam**, com a capa do jogo no botão.\n- **Qualquer caminho**: arquivo, pasta, .exe ou site.\n\nO botão usa o **ícone do próprio programa** e ganha uma **borda verde** enquanto ele está aberto. Se já estiver aberto, o clique pode trazer a janela para a frente, abrir outra vez ou fechar (liga/desliga). Segurando o botão, dá para fechar ou forçar o fechamento. Programas comuns aceitam argumentos e abrir como administrador.\n\nO programa aberto é reconhecido pelo caminho do executável, então dois programas com o mesmo nome de arquivo não se confundem.\n\nSó Windows.",
+  "deviceTypes": ["deck"],
+  "tags": ["launcher", "apps", "programas", "microsoft store", "steam", "games", "atalho", "produtividade"]
+}

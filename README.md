@@ -17,11 +17,12 @@ Plugin para o **Ulanzi Studio** (Ulanzi Deck D200 e compatíveis) que abre progr
 
 ## Instalação
 
-Baixe o `br.com.meyrx.ulanzi.launcher.ulanziPlugin.zip` da [última versão](https://github.com/joaomeira/pluginLauncherUlanzi/releases/latest), extraia em `%APPDATA%\Ulanzi\UlanziDeck\Plugins\` e reinicie o Ulanzi Studio (feche pela bandeja). Só Windows.
+Instale pela [Ulanzi Community Store](https://ulanzicommunitystore.narlei.com) ou baixe o `br.com.meyrx.ulanzi.launcher.ulanziPlugin.zip` da [última versão](https://github.com/joaomeira/pluginLauncherUlanzi/releases/latest), extraia em `%APPDATA%\Ulanzi\UlanziDeck\Plugins\` e reinicie o Ulanzi Studio (feche pela bandeja). Só Windows.
 
 ## Desenvolvimento
 
 - `node dev/mock.mjs` — testa sem o Ulanzi real (abre e fecha o Mapa de Caracteres do Windows).
+- `node dev/store-images.mjs` — gera as imagens da loja em `resources/`.
 - `powershell -ExecutionPolicy Bypass -File dev\deploy.ps1` — instala a versão do repositório no Ulanzi Studio.
 
 ## Licença
