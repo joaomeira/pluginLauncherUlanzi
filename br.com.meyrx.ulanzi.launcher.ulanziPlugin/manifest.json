@@ -1,5 +1,5 @@
 {
-  "Version": "1.0.0",
+  "Version": "1.0.1",
   "Author": "João Victor Meira",
   "Name": "Launcher",
   "Description": "Abre programas, apps da Microsoft Store e jogos da Steam escolhidos numa lista com busca, sem procurar o .exe. O botão usa o ícone do próprio programa e mostra quando ele está aberto.",
