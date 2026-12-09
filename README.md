@@ -1,5 +1,7 @@
 # Launcher para Ulanzi Studio
 
+[![Available on Ulanzi Community Store](https://raw.githubusercontent.com/narlei/ulanzicommunitystore/main/docs/badges/ulanzi-community-store.svg)](https://ulanzicommunitystore.narlei.com)
+
 Plugin para o **Ulanzi Studio** (Ulanzi Deck D200 e compatíveis) que abre programas pelo botão **sem precisar procurar o `.exe`**: ele lista o que está instalado no PC e você só pesquisa e clica.
 
 - **Programas comuns**: tudo o que aparece no menu Iniciar.
